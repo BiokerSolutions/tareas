@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tareas Bioker</title>
+<meta name="theme-color" content="#00463c">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tareas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f3,#0c1a17);--card:light-dark(#fff,#13261f);--ink:light-dark(#10201b,#e9f2ee);--soft:light-dark(#4d5f58,#a9bdb5);
+--line:light-dark(#dfe6e2,#24403a);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--coralbg:light-dark(#fff0ed,#3a1e19);--coralink:light-dark(#b8321f,#ff9a89);
+--ok:light-dark(#0b7a4b,#5fd39c);--okbg:light-dark(#e5f5ec,#123a2a);--amber:light-dark(#9a5b00,#f0b45a);--amberbg:light-dark(#fff4e0,#3a2c12)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+header{background:var(--green);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 15px/1 'Inter Tight',system-ui,sans-serif;color:var(--lime)}
+.out{background:transparent;color:#cfe3da;border:2px solid rgba(255,255,255,.25);min-height:40px;padding:0 14px;font-size:15px;border-radius:99px}
+h1{font:800 clamp(32px,7vw,48px)/1.05 'Inter Tight',system-ui,sans-serif;margin:14px 0 4px}
+.date{color:#cfe3da;font-size:17px;margin:0}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.people button{min-height:48px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:17px}
+.people button[aria-current]{background:var(--lime);color:var(--green)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.prog{margin-top:20px;display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:14px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);width:0;transition:width .4s}
+.prog b{font:700 18px/1 'Inter Tight',system-ui,sans-serif;white-space:nowrap}
+main{padding-block:22px calc(60px + env(safe-area-inset-bottom,0px))}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;font-size:18px}
+.msg h2{font:800 24px/1.2 'Inter Tight',system-ui,sans-serif;margin:0 0 8px}
+.msg p{margin:0}
+h2.sec{font:800 22px/1.2 'Inter Tight',system-ui,sans-serif;margin:28px 0 12px}
+.list{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px}
+.card.alta{border-left:8px solid var(--coral)}
+.card.done{opacity:.75}
+.card.done .que{text-decoration:line-through;text-decoration-thickness:2px}
+.tag{justify-self:start;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px}
+.tag.alta{background:var(--coralbg);color:var(--coralink)}
+.tag.media{background:var(--amberbg);color:var(--amber)}
+.tag.baja{background:light-dark(#eef1ef,#1c3330);color:var(--soft)}
+.tag.hecho{background:var(--okbg);color:var(--ok)}
+.que{font:700 21px/1.3 'Inter Tight',system-ui,sans-serif;margin:0}
+.cli{margin:0;font-weight:600;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+.why{margin:0;font-size:17px}
+.lim{margin:0;font-size:15px;color:var(--coralink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+button{font:600 18px/1 Inter,system-ui,sans-serif;min-height:56px;padding:0 22px;border-radius:14px;border:0;cursor:pointer}
+.b-done{background:var(--green);color:#fff;flex:1 1 220px}
+.card.done .b-done{background:var(--okbg);color:var(--ok)}
+.b-na{background:transparent;color:var(--soft);border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+details summary{cursor:pointer;color:var(--soft);font-size:16px;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:80px;resize:vertical}
+.b-save{background:var(--ink);color:var(--bg);min-height:48px;margin-top:8px;font-size:16px}
+.note{margin:0;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.team{display:grid;gap:12px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:8px;text-align:left;color:inherit;font:inherit;min-height:0;width:100%}
+.row .h{display:flex;justify-content:space-between;gap:10px;font:700 20px/1.2 'Inter Tight',system-ui,sans-serif}
+.row .h span{font:600 16px Inter,system-ui,sans-serif;color:var(--soft)}
+.row .bar{background:var(--line)}.row .bar i{background:var(--ok)}
+.row ul{margin:0;padding-left:20px;font-size:15px;color:var(--soft);font-weight:400}
+.install{background:var(--lime);color:var(--green);border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;font-weight:600}
+.install button{background:var(--green);color:#fff;min-height:48px}
+/* Login */
+.login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.login header{padding-bottom:28px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.names button{min-height:76px;background:var(--green);color:#fff;font:700 22px/1 'Inter Tight',system-ui,sans-serif;border-radius:16px}
+.pinbox{max-width:360px;margin:0 auto;text-align:center}
+.dots{display:flex;justify-content:center;gap:14px;margin:18px 0 8px}
+.dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--green);background:transparent}
+:root .dots i{border-color:light-dark(#00463c,#e6f5c8)}
+.dots i.on{background:light-dark(#00463c,#e6f5c8)}
+.err{color:var(--coralink);font-weight:600;min-height:28px;margin:0}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.keys button{min-height:72px;font:700 28px/1 'Inter Tight',system-ui,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px}
+.keys .k-sm{font:600 17px/1 Inter,system-ui,sans-serif;color:var(--soft)}
+.back{background:transparent;color:var(--soft);min-height:44px;margin-top:16px;font-size:16px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-size:16px;max-width:min(90vw,520px);z-index:5}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- Pantalla de entrada -->
+<section class="login" id="login" hidden>
+  <header class="pad"><div class="wrap">
+    <span class="brand">Bioker · Tareas del día</span>
+    <h1 id="l-title">¿Quién eres?</h1>
+    <p class="date" id="l-sub">Toca tu nombre</p>
+  </div></header>
+  <main class="pad"><div class="wrap">
+    <div class="names" id="names"></div>
+    <div class="pinbox" id="pinbox" hidden>
+      <div class="dots" id="dots"></div>
+      <p class="err" id="pinerr" role="alert"></p>
+      <div class="keys" id="keys"></div>
+      <button class="back" type="button" id="back">← Cambiar de nombre</button>
+    </div>
+  </div></main>
+</section>
+
+<!-- App -->
+<section id="app" hidden>
+  <header class="pad"><div class="wrap">
+    <div class="top"><span class="brand">Bioker · Tareas del día</span><button class="out" type="button" id="logout">Salir</button></div>
+    <h1 id="hello">Tus tareas</h1>
+    <p class="date" id="date"></p>
+    <nav class="people" id="people" aria-label="Personas" hidden></nav>
+    <div class="prog" id="prog" hidden><div class="bar"><i id="barfill"></i></div><b id="count"></b></div>
+  </div></header>
+  <main class="pad"><div class="wrap">
+    <div class="install" id="install" hidden><span>Ponla en tu pantalla de inicio como una app</span><button type="button" id="installbtn">Instalar</button></div>
+    <div id="main"><div class="msg"><h2>Cargando tareas…</h2><p>Un momento.</p></div></div>
+  </div></main>
+</section>
+
+<div id="toast" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+{
+const PEOPLE=[{id:'kenneth',n:'Kenneth'},{id:'carlos',n:'Carlos'},{id:'eduwin',n:'Eduwin'},{id:'leonte',n:'Leonte'},{id:'michael',n:'Michael'},{id:'steven',n:'Steven'}];
+const PRIO={alta:['Urgente',0],media:['Importante',1],baja:['Cuando puedas',2]};
+const $=s=>document.querySelector(s);
+const CFG=window.BK_CONFIG||{};
+const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bk-tareas'}});
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fmtD=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[3]} de ${meses[+m[2]-1]}`:''};
+function weekAgo(){const d=new Date();d.setDate(d.getDate()-7);return ymd(d)}
+function setDate(){const d=new Date();$('#date').textContent=`${dias[d.getDay()][0].toUpperCase()+dias[d.getDay()].slice(1)} ${d.getDate()} de ${meses[d.getMonth()]}`}
+
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500)}
+
+/* ---------- Entrada con PIN ---------- */
+let who=null,pin='';
+function showLogin(){
+  $('#app').hidden=true;$('#login').hidden=false;
+  const box=$('#names');box.innerHTML='';
+  for(const p of PEOPLE){const b=document.createElement('button');b.type='button';b.textContent=p.n;b.onclick=()=>pickName(p);box.append(b)}
+  box.hidden=false;$('#pinbox').hidden=true;
+  $('#l-title').textContent='¿Quién eres?';$('#l-sub').textContent='Toca tu nombre';
+}
+function pickName(p){
+  who=p;pin='';$('#names').hidden=true;$('#pinbox').hidden=false;
+  $('#l-title').textContent='Hola, '+p.n;$('#l-sub').textContent='Escribe tu clave de 6 números';
+  $('#pinerr').textContent='';drawDots();
+}
+function drawDots(){$('#dots').innerHTML='<i></i>'.repeat(6);[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i<pin.length))}
+{
+  const k=$('#keys');
+  for(const v of ['1','2','3','4','5','6','7','8','9','borrar','0','ok']){
+    const b=document.createElement('button');b.type='button';
+    b.textContent=v==='borrar'?'Borrar':v==='ok'?'Entrar':v;
+    if(v==='borrar'||v==='ok')b.className='k-sm';
+    b.onclick=()=>press(v);k.append(b);
+  }
+  $('#back').onclick=showLogin;
+  addEventListener('keydown',e=>{if($('#pinbox').hidden)return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('borrar');else if(e.key==='Enter')press('ok')});
+}
+let logging=false;
+async function press(v){
+  if(logging)return;
+  if(v==='borrar'){pin=pin.slice(0,-1);drawDots();return}
+  if(v!=='ok'){if(pin.length<6){pin+=v;drawDots()}if(pin.length<6)return}
+  if(pin.length<6){$('#pinerr').textContent='Faltan números';return}
+  logging=true;$('#pinerr').textContent='Entrando…';
+  const {error}=await sb.auth.signInWithPassword({email:`${who.id}@${CFG.dominio}`,password:pin});
+  logging=false;
+  if(error){pin='';drawDots();$('#pinerr').textContent=/invalid/i.test(error.message)?'Clave incorrecta. Intenta otra vez.':'No se pudo entrar. Revisa tu internet.';return}
+  start();
+}
+
+/* ---------- App ---------- */
+let me=null,view='',tasks=new Map(),busy=new Set(),chan=null;
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin();return}
+  $('#login').hidden=true;$('#app').hidden=false;setDate();
+  const {data,error}=await sb.from('personas').select('codigo,nombre,es_admin').eq('user_id',session.user.id).maybeSingle();
+  if(error||!data){$('#main').innerHTML='<div class="msg"><h2>Tu usuario no está activado</h2><p>Avísale a Steven.</p></div>';return}
+  me=data;view=me.es_admin?'equipo':me.codigo;
+  nav();await load();
+  if(!chan){chan=sb.channel('tareas').on('postgres_changes',{event:'*',schema:'public',table:'tareas'},()=>load()).subscribe()}
+}
+
+function nav(){
+  const el=$('#people');el.innerHTML='';el.hidden=!me.es_admin;
+  if(!me.es_admin)return;
+  for(const p of [{id:'equipo',n:'Todo el equipo'},...PEOPLE.filter(p=>p.id!=='steven')]){
+    const b=document.createElement('button');b.type='button';b.textContent=p.n;
+    if(p.id===view)b.setAttribute('aria-current','page');
+    b.onclick=()=>{view=p.id;$('#main').innerHTML='';nav();render()};el.append(b);
+  }
+}
+
+async function load(){
+  const wa=weekAgo();
+  const {data,error}=await sb.from('tareas').select('*').or(`estado.eq.pendiente,fecha.gte.${wa},hecho_en.gte.${wa}`).order('orden');
+  if(error){if(!tasks.size)$('#main').innerHTML='<div class="msg"><h2>No se pudieron cargar las tareas</h2><p>Revisa tu internet e intenta de nuevo.</p></div>';return}
+  tasks=new Map(data.map(t=>[t.id,t]));render();
+}
+
+const sortT=a=>a.sort((x,y)=>(PRIO[x.prioridad]?.[1]??3)-(PRIO[y.prioridad]?.[1]??3)||(x.orden??99)-(y.orden??99));
+const of=id=>[...tasks.values()].filter(t=>t.persona===id);
+
+function setProg(list){
+  const act=list.filter(t=>t.estado!=='no_aplica');const d=act.filter(t=>t.estado==='hecho').length;
+  $('#prog').hidden=!act.length;$('#barfill').style.width=act.length?(d/act.length*100)+'%':'0';
+  $('#count').textContent=`${d} de ${act.length} hechas`;
+}
+
+function cardEl(t){
+  const c=document.createElement('article');c.className='card';c.dataset.id=t.id;
+  c.innerHTML=`<span class="tag"></span><h3 class="que"></h3><p class="cli"></p><p class="why"></p><p class="lim"></p><p class="note"></p>
+  <div class="acts"><button class="b-done" type="button"></button><button class="b-na" type="button"></button></div>
+  <details><summary>Escribir una nota</summary><textarea placeholder="Ej.: Hablé con el cliente, pide visita el jueves"></textarea><button class="b-save" type="button">Guardar nota</button></details>`;
+  c.querySelector('textarea').id='n-'+t.id;
+  c.querySelector('.b-done').onclick=()=>setEstado(t.id,tasks.get(t.id).estado==='hecho'?'pendiente':'hecho');
+  c.querySelector('.b-na').onclick=()=>setEstado(t.id,tasks.get(t.id).estado==='no_aplica'?'pendiente':'no_aplica');
+  const ta=c.querySelector('textarea');ta.oninput=()=>ta.dataset.dirty='1';
+  c.querySelector('.b-save').onclick=()=>{delete ta.dataset.dirty;write(t.id,{nota:ta.value.trim()},'Nota guardada')};
+  fillCard(c,t);return c;
+}
+function fillCard(c,t){
+  const st=t.estado||'pendiente';
+  c.classList.toggle('alta',t.prioridad==='alta'&&st==='pendiente');c.classList.toggle('done',st!=='pendiente');
+  const tag=c.querySelector('.tag');tag.className='tag '+(st==='pendiente'?t.prioridad:'hecho');
+  tag.textContent=st==='hecho'?'Hecha':st==='no_aplica'?'No aplica':(PRIO[t.prioridad]?.[0]||'Tarea');
+  const set=(s,v)=>{const e=c.querySelector(s);e.textContent=v||'';e.hidden=!v};
+  set('.que',t.que);set('.cli',t.cliente);set('.why',t.porque);
+  set('.lim',t.limite&&st==='pendiente'?'Hacer antes del '+fmtD(t.limite):'');
+  set('.note',t.nota?'Nota: '+t.nota:'');
+  const ta=c.querySelector('textarea');if(document.activeElement!==ta&&!ta.dataset.dirty)ta.value=t.nota||'';
+  const bd=c.querySelector('.b-done'),bn=c.querySelector('.b-na');
+  bd.textContent=st==='hecho'?'✓ Hecha · Deshacer':'Marcar como hecha';bd.hidden=st==='no_aplica';
+  bn.textContent=st==='no_aplica'?'Volver a pendiente':'No aplica';bn.hidden=st==='hecho';
+  for(const b of c.querySelectorAll('button'))b.disabled=busy.has(t.id);
+}
+
+function render(){
+  const main=$('#main');
+  if(view==='equipo')return renderTeam(main);
+  const p=PEOPLE.find(x=>x.id===view);
+  $('#hello').textContent=me.es_admin?'Tareas de '+p.n:'Hola, '+p.n;
+  const list=sortT(of(view));setProg(list);
+  if(!list.length){main.innerHTML='<div class="msg"><h2>No hay tareas pendientes</h2><p>Cuando lleguen tareas nuevas aparecerán aquí.</p></div>';return}
+  let pend=$('#l-pend'),done=$('#l-done');
+  if(!pend){main.innerHTML='<div id="allok" class="msg" hidden><h2>¡Todo listo por hoy!</h2><p>Buen trabajo.</p></div><h2 class="sec" id="h-pend">Por hacer</h2><div class="list" id="l-pend"></div><h2 class="sec" id="h-done">Ya hechas</h2><div class="list" id="l-done"></div>';pend=$('#l-pend');done=$('#l-done')}
+  const seen=new Set();
+  for(const t of list){
+    seen.add(t.id);
+    let c=main.querySelector(`.card[data-id="${CSS.escape(t.id)}"]`);
+    if(c)fillCard(c,t);else c=cardEl(t);
+    const target=t.estado==='pendiente'?pend:done;
+    if(c.parentElement!==target||!c.contains(document.activeElement))target.append(c);
+  }
+  for(const c of main.querySelectorAll('.card'))if(!seen.has(c.dataset.id))c.remove();
+  $('#h-pend').hidden=!pend.children.length;$('#h-done').hidden=!done.children.length;
+  $('#allok').hidden=!!pend.children.length;
+}
+
+function renderTeam(main){
+  $('#hello').textContent='Todo el equipo';$('#prog').hidden=true;
+  main.innerHTML='<h2 class="sec">Avance</h2><div class="team" id="team"></div>';
+  for(const p of PEOPLE.filter(p=>p.id!=='steven')){
+    const list=of(p.id).filter(t=>t.estado!=='no_aplica');const d=list.filter(t=>t.estado==='hecho');
+    const a=document.createElement('button');a.type='button';a.className='row';
+    a.innerHTML='<div class="h"><b></b><span></span></div><div class="bar"><i></i></div><ul></ul>';
+    a.querySelector('b').textContent=p.n;
+    a.querySelector('.h span').textContent=list.length?`${d.length} de ${list.length} hechas`:'Sin tareas';
+    a.querySelector('.bar i').style.width=list.length?(d.length/list.length*100)+'%':'0';
+    const ul=a.querySelector('ul');
+    for(const t of sortT(list.filter(t=>t.estado==='pendiente')).slice(0,3)){const li=document.createElement('li');li.textContent=t.que;ul.append(li)}
+    for(const t of of(p.id).filter(t=>t.nota)){const li=document.createElement('li');li.textContent=`Nota (${t.cliente||t.que}): ${t.nota}`;ul.append(li)}
+    ul.hidden=!ul.children.length;
+    a.onclick=()=>{view=p.id;main.innerHTML='';nav();render()};
+    $('#team').append(a);
+  }
+}
+
+async function write(id,patch,okMsg){
+  if(busy.has(id))return;busy.add(id);render();
+  const {error}=await sb.from('tareas').update(patch).eq('id',id);
+  busy.delete(id);
+  if(error)toast('No se pudo guardar. Revisa tu internet e intenta otra vez.');
+  else{tasks.set(id,{...tasks.get(id),...patch});if(okMsg)toast(okMsg)}
+  render();
+}
+function setEstado(id,estado){
+  write(id,{estado,hecho_en:estado==='pendiente'?null:new Date().toISOString(),hecho_por:me.codigo},
+    estado==='hecho'?'Listo, marcada como hecha':estado==='no_aplica'?'Marcada como no aplica':'Vuelve a estar pendiente');
+}
+
+$('#logout').onclick=async()=>{await sb.auth.signOut();if(chan){sb.removeChannel(chan);chan=null}tasks=new Map();me=null;$('#main').innerHTML='';showLogin()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){setDate();load()}});
+
+/* Carga de tareas por el administrador (la usa Claude desde el navegador de Steven) */
+window.bkImport=async rows=>{
+  if(!me?.es_admin)throw new Error('Solo el administrador puede cargar tareas');
+  const {error}=await sb.from('tareas').upsert(rows,{onConflict:'id'});
+  if(error)throw error;await load();return rows.length;
+};
+window.bkList=async(desde)=>{const {data,error}=await sb.from('tareas').select('*').gte('fecha',desde||weekAgo());if(error)throw error;return data};
+
+/* Instalar como app */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
+$('#installbtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#install').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+if(!CFG.url||/PEGA_AQUI/.test(CFG.url)){document.body.innerHTML='<div class="msg" style="margin:24px">Falta completar config.js con los datos de Supabase.</div>'}
+else start();
+}
+</script>
+</body>
+</html>
