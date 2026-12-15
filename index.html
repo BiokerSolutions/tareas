@@ -124,6 +124,7 @@ textarea{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;padding:12px;border
     <div class="prog" id="prog" hidden><div class="bar"><i id="barfill"></i></div><b id="count"></b></div>
   </div></header>
   <main class="pad"><div class="wrap">
+    <div class="install" id="avisos" hidden><span id="avisostxt">Activa los avisos para que te llegue un mensaje cada mañana</span><button type="button" id="avisosbtn">Activar avisos</button></div>
     <div class="install" id="install" hidden><span>Ponla en tu pantalla de inicio como una app</span><button type="button" id="installbtn">Instalar</button></div>
     <div id="main"><div class="msg"><h2>Cargando tareas…</h2><p>Un momento.</p></div></div>
   </div></main>
@@ -200,7 +201,7 @@ async function start(){
   const {data,error}=await sb.from('personas').select('codigo,nombre,es_admin').eq('user_id',session.user.id).maybeSingle();
   if(error||!data){$('#main').innerHTML='<div class="msg"><h2>Tu usuario no está activado</h2><p>Avísale a Steven.</p></div>';return}
   me=data;view=me.es_admin?'equipo':me.codigo;
-  nav();await load();
+  nav();await load();checkAvisos();
   if(!chan){chan=sb.channel('tareas').on('postgres_changes',{event:'*',schema:'public',table:'tareas'},()=>load()).subscribe()}
 }
 
@@ -312,7 +313,9 @@ function setEstado(id,estado){
     estado==='hecho'?'Listo, marcada como hecha':estado==='no_aplica'?'Marcada como no aplica':'Vuelve a estar pendiente');
 }
 
-$('#logout').onclick=async()=>{await sb.auth.signOut();if(chan){sb.removeChannel(chan);chan=null}tasks=new Map();me=null;$('#main').innerHTML='';showLogin()};
+$('#logout').onclick=async()=>{
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s){await sb.from('suscripciones').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}}catch(e){}
+  await sb.auth.signOut();if(chan){sb.removeChannel(chan);chan=null}tasks=new Map();me=null;$('#main').innerHTML='';showLogin()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me){setDate();load()}});
 
 /* Carga de tareas por el administrador (la usa Claude desde el navegador de Steven) */
@@ -322,6 +325,41 @@ window.bkImport=async rows=>{
   if(error)throw error;await load();return rows.length;
 };
 window.bkList=async(desde)=>{const {data,error}=await sb.from('tareas').select('*').gte('fecha',desde||weekAgo());if(error)throw error;return data};
+
+/* Avisos al celular */
+const FN=`${CFG.url}/functions/v1/avisos`;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const keyBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function checkAvisos(){
+  const box=$('#avisos');
+  if(!pushOK()){box.hidden=true;return}
+  if(Notification.permission==='denied'){box.hidden=false;$('#avisostxt').textContent='Los avisos están bloqueados. Actívalos en los permisos del navegador para esta página.';$('#avisosbtn').hidden=true;return}
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub&&Notification.permission==='granted'){box.hidden=true;saveSub(sub);return}
+  }catch(e){}
+  box.hidden=false;
+}
+async function saveSub(sub){
+  const j=sub.toJSON();
+  await sb.from('suscripciones').upsert({endpoint:j.endpoint,sub:j},{onConflict:'endpoint'});
+}
+$('#avisosbtn').onclick=async()=>{
+  const b=$('#avisosbtn');b.disabled=true;
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast('Sin permiso no te pueden llegar los avisos.');b.disabled=false;checkAvisos();return}
+    const {publicKey}=await fetch(FN).then(r=>r.json());
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(publicKey)});
+    await saveSub(sub);
+    $('#avisos').hidden=true;toast('Listo. Te llegará un aviso cada mañana.');
+  }catch(e){toast('No se pudieron activar los avisos. Intenta otra vez.')}
+  b.disabled=false;
+};
+window.bkAvisar=async(accion,persona)=>{const {data,error}=await sb.functions.invoke('avisos',{body:{accion,persona}});if(error)throw error;return data};
 
 /* Instalar como app */
 let deferred=null;
