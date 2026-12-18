@@ -4,6 +4,6 @@
 //   key  = anon / publishable key (la PÚBLICA, nunca la "service_role" ni la "secret")
 window.BK_CONFIG = {
   url: "https://wnwvqphvndsimeaioftk.supabase.co",
-  key: "PEGA_AQUI_LA_ANON_O_PUBLISHABLE_KEY",
+  key: "sb_publishable_J9OFNc8az2G0WUqXl7UpYg_dOKk5y6n",
   dominio: "tareas.biokersolutions.com"
 };
